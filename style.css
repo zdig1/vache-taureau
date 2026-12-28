@@ -133,6 +133,7 @@ body {
 }
 
 .history {
+    max-height: 400px;
     overflow-y: auto;
     padding-top: 10px
 }
@@ -178,6 +179,8 @@ body {
     border-radius: 10px;
     max-width: 320px;
     width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
     border: 2px solid #000
 }
 
@@ -348,6 +351,16 @@ body {
 .stats-link:hover {
     background: #ffd700;
     transform: translateY(-2px)
+}
+
+.stats-link[data-danger] {
+    background: #ff4444;
+    border-color: #000;
+    color: #fff
+}
+
+.stats-link[data-danger]:hover {
+    background: #e53935
 }
 
 .taureau {

@@ -29,7 +29,7 @@ let guessInput, messageBox, historyList, gameLevelSelect;
 function getCurrentPlayer() {
     const pseudo = localStorage.getItem('playerPseudo');
     const playerId = localStorage.getItem('playerId');
-    return (pseudo && playerId) ? {pseudo, playerId} : null;
+    return (pseudo && playerId) ? { pseudo, playerId } : null;
 }
 
 function updatePseudoDisplay() {
@@ -126,8 +126,8 @@ function updateDifficultyIndicator() {
     const level = gameLevelSelect.value;
     guessInput.placeholder = `${level} chiffres`;
     guessInput.maxLength = parseInt(level);
-    
-    const colors = {3: "#4CAF50", 4: "#FF9800", 5: "#F44336"};
+
+    const colors = { 3: "#4CAF50", 4: "#FF9800", 5: "#F44336" };
     guessInput.style.borderColor = colors[level];
 }
 
@@ -150,9 +150,12 @@ function checkGuess() {
         return showMessage("Chiffres uniques obligatoires", "message-error");
     }
 
-    const existingGuesses = Array.from(historyList.children).map(item => 
+    const existingGuesses = Array.from(historyList.children).map(item =>
         item.querySelector("div").textContent.replace(/#\d+\s/, "")
     );
+    if (existingGuesses.includes(secret)) {
+        return showMessage("Partie terminée, lancez-en une nouvelle", "message-error");
+    }
     if (existingGuesses.includes(guess)) {
         guessInput.select();
         return showMessage(`Vous avez déjà essayé ${guess}`, "message-error");
@@ -160,10 +163,10 @@ function checkGuess() {
 
     // Calcul vaches/taureaux
     attempts++;
-    
+
     // Sauvegarder le nouveau nombre d'essais
     localStorage.setItem(CONFIG.STORAGE.ATTEMPTS, attempts.toString());
-    
+
     let vaches = 0, taureaux = 0;
     for (let i = 0; i < guess.length; i++) {
         if (secret.includes(guess[i])) {
@@ -187,23 +190,23 @@ function checkGuess() {
         const minutes = Math.floor(timeSec / 60);
         const seconds = timeSec % 60;
         const timeDisplay = minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
-        
+
         console.log("🎯 Victoire détectée!", {
             secret: secret,
             attempts: attempts,
             time: timeDisplay,
             gameId: currentGameId
         });
-        
+
         // Sauvegarder le score (appel simple et direct)
         const saved = saveGameScore(secret.length, attempts, timeDisplay);
-        
+
         if (saved) {
             console.log("✅ Score sauvegardé avec succès");
             // Marquer que cette partie a été sauvegardée
             localStorage.setItem(CONFIG.STORAGE.CURRENT_GAME_ID, currentGameId);
         }
-        
+
         showWinModal(attempts, timeDisplay);
     }
 
@@ -232,11 +235,11 @@ function showWinModal(attempts, timeStr) {
     const modal = document.getElementById("winModal");
     document.getElementById("winDetails").innerHTML = `
         <div style="text-align: center;">
-            <img src="icon-192.png" alt="Logo Vache Taureau" 
+            <img src="media/icon-192.png" alt="Logo Vache Taureau" 
                  style="width: 70px; height: 70px; margin-bottom: 15px; border-radius: 12px; border: 2px solid #ffd700;">
           
             <div style="margin-bottom: 15px; color: #333;">
-                Bravo, Vous avez gagné !
+                Bravo, vous avez gagné !
             </div>
             <div style="background: #fffde7; padding: 12px; border-radius: 8px; margin: 10px 0;">
                 <div><strong>${attempts}</strong> tentative${attempts > 1 ? 's' : ''}</div>
@@ -256,10 +259,10 @@ function hideWinModal() {
 function resetGame() {
     // Générer un nouvel identifiant de partie
     currentGameId = `game_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-    
+
     // Nettoyer l'état précédent
     clearGameState();
-    
+
     // Générer un NOUVEAU secret
     secret = generateSecret();
     attempts = 0;
@@ -267,16 +270,16 @@ function resetGame() {
     guessInput.value = "";
     historyList.innerHTML = "";
     showMessage("Devinez le nombre secret");
-    
+
     // Sauvegarder le NOUVEL état
     localStorage.setItem(CONFIG.STORAGE.SECRET, secret);
     localStorage.setItem(CONFIG.STORAGE.ATTEMPTS, attempts.toString());
     localStorage.setItem(CONFIG.STORAGE.START_TIME, startTime.toString());
     localStorage.setItem(CONFIG.STORAGE.CURRENT_GAME_ID, currentGameId);
-    
+
     hideWinModal();
     guessInput.focus();
-    
+
     console.log("🔄 Nouvelle partie:", { secret: secret, gameId: currentGameId });
 }
 
@@ -311,10 +314,10 @@ function changeGameLevel() {
 function applyLevelChange(level) {
     // Générer un nouvel identifiant de partie
     currentGameId = `game_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-    
+
     // Nettoyer l'état précédent
     clearGameState();
-    
+
     guessInput.maxLength = level;
     guessInput.placeholder = `${level} chiffres`;
     secret = generateSecret();
@@ -323,16 +326,16 @@ function applyLevelChange(level) {
     guessInput.value = "";
     historyList.innerHTML = "";
     showMessage("Devinez le nombre secret");
-    
+
     // Sauvegarder tout le nouvel état
     localStorage.setItem(CONFIG.STORAGE.SECRET, secret);
     localStorage.setItem(CONFIG.STORAGE.ATTEMPTS, attempts.toString());
     localStorage.setItem(CONFIG.STORAGE.START_TIME, startTime.toString());
     localStorage.setItem(CONFIG.STORAGE.CURRENT_GAME_ID, currentGameId);
     localStorage.setItem(CONFIG.STORAGE.LEVEL, level.toString());
-    
+
     updateDifficultyIndicator();
-    
+
     console.log("📏 Changement de niveau:", { level: level, gameId: currentGameId });
 }
 
@@ -365,7 +368,7 @@ function saveGameScore(level, attempts, time, date = null) {
 
     // Sauvegarde locale (méthode simplifiée et fiable)
     const saved = saveScoreLocalSimple(newScore);
-    
+
     if (saved) {
         showMessage(`Score sauvegardé: ${attempts} essais en ${time} 🏆`);
         return true;
@@ -379,10 +382,10 @@ function saveScoreLocalSimple(newScore) {
     try {
         // Récupérer tous les scores existants
         let scores = JSON.parse(localStorage.getItem(CONFIG.STORAGE.SCORES) || '[]');
-        
+
         // Vérifier si ce score (même gameId) existe déjà
         const existingIndex = scores.findIndex(score => score.gameId === newScore.gameId);
-        
+
         if (existingIndex !== -1) {
             console.log("🔄 Mise à jour du score existant");
             scores[existingIndex] = newScore;
@@ -390,22 +393,21 @@ function saveScoreLocalSimple(newScore) {
             console.log("➕ Ajout d'un nouveau score");
             scores.push(newScore);
         }
-        
+
         // Trier par: niveau → tentatives → date
         scores.sort((a, b) => {
             if (a.level !== b.level) return a.level - b.level;
             if (a.attempts !== b.attempts) return a.attempts - b.attempts;
             return b.timestamp - a.timestamp;
         });
-        
-        // Limiter à 30 scores maximum (10 par niveau)
-        if (scores.length > 30) {
-            scores = scores.slice(0, 30);
-        }
-        
+
+        // Limiter à 10 scores maximum par niveau
+        const count = {};
+        scores = scores.filter(s => (count[s.level] = (count[s.level] || 0) + 1) <= 10);
+
         // Sauvegarder dans localStorage
         localStorage.setItem(CONFIG.STORAGE.SCORES, JSON.stringify(scores));
-        
+
         console.log(`✅ Score sauvegardé. Total: ${scores.length} scores`);
         return true;
     } catch (error) {
@@ -427,7 +429,7 @@ function clearAllLocalScores() {
         localStorage.removeItem(CONFIG.STORAGE.SCORES);
         showMessage("🗑️ Tous les scores locaux ont été supprimés !");
         console.log("🧹 Tous les scores locaux effacés");
-        
+
         // Recharger l'affichage des scores si la modal est ouverte
         if (document.getElementById("scoresModal").style.display === "block") {
             displayLocalScores();
@@ -500,9 +502,9 @@ function displayScoresInContainer(scores, container) {
         .sort((a, b) => parseInt(a) - parseInt(b))
         .forEach(level => {
             const levelColor = levelColors[level];
-            
+
             html += `<div style="margin-bottom: 20px;">`;
-            
+
             // Titre du niveau avec couleur de fond
             html += `<div style="font-weight: bold; margin-bottom: 12px; color: #000; font-size: 16px; padding: 8px; background: ${levelColor}; border-radius: 8px; text-align: center;">Niveau ${level} chiffres</div>`;
 
@@ -513,7 +515,7 @@ function displayScoresInContainer(scores, container) {
             levelScores.forEach((score, index) => {
                 const position = index + 1;
                 const isCurrentPlayer = currentPlayer && score.playerId === currentPlayer.playerId;
-                
+
                 // Médaille ou numéro
                 let positionDisplay;
                 if (position === 1) positionDisplay = "🥇";
@@ -545,10 +547,10 @@ function displayScoresInContainer(scores, container) {
                     </div>
                 `;
             });
-            
+
             html += "</div>";
         });
-    
+
     container.innerHTML = html;
 }
 
@@ -637,17 +639,17 @@ function initEventListeners() {
     // Navigation modals
     const statsLink = document.querySelector('.stats-link');
     const scoresLink = document.querySelector('.scores-link');
-    
+
     if (statsLink) {
-        statsLink.onclick = () => { 
-            hideOptions(); 
-            showStats(); 
+        statsLink.onclick = () => {
+            hideOptions();
+            showStats();
         };
     }
-    
+
     if (scoresLink) {
-        scoresLink.onclick = () => { 
-            hideOptions(); 
+        scoresLink.onclick = () => {
+            hideOptions();
             showScores();
         };
     }
@@ -672,11 +674,11 @@ window.addEventListener("load", () => {
         secret = savedSecret;
         attempts = parseInt(savedAttempts) || 0;
         startTime = parseInt(savedStartTime) || Date.now();
-        
-        console.log("🔄 Partie restaurée:", { 
-            secret: secret, 
-            attempts: attempts, 
-            gameId: currentGameId 
+
+        console.log("🔄 Partie restaurée:", {
+            secret: secret,
+            attempts: attempts,
+            gameId: currentGameId
         });
     } else {
         // NOUVELLE partie
@@ -684,7 +686,7 @@ window.addEventListener("load", () => {
         secret = generateSecret();
         attempts = 0;
         startTime = Date.now();
-        
+
         // Sauvegarder la nouvelle partie
         localStorage.setItem(CONFIG.STORAGE.SECRET, secret);
         localStorage.setItem(CONFIG.STORAGE.ATTEMPTS, attempts.toString());
@@ -704,7 +706,7 @@ window.addEventListener("load", () => {
         gameLevelSelect.value = CONFIG.DEFAULT_LEVEL;
         localStorage.setItem(CONFIG.STORAGE.LEVEL, CONFIG.DEFAULT_LEVEL);
     }
-    
+
     updateDifficultyIndicator();
     initEventListeners();
 
@@ -730,9 +732,7 @@ window.addEventListener("load", () => {
         }
     }, 500);
 
-    gameLevelSelect.addEventListener("change", function() {
-        localStorage.setItem(CONFIG.STORAGE.LEVEL, this.value);
-        updateDifficultyIndicator();
+    gameLevelSelect.addEventListener("change", function () {
         changeGameLevel();
     });
 

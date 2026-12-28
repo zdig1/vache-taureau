@@ -1,5 +1,5 @@
-const STATIC_CACHE = "static-v1.4";
-const DYNAMIC_CACHE = "dynamic-v1.4";
+const STATIC_CACHE = "static-v1.5";
+const DYNAMIC_CACHE = "dynamic-v1.5";
 
 const staticAssets = [
   "./",
@@ -12,7 +12,7 @@ const staticAssets = [
   "./game.js",
   "./score.js",
 ];
-
+const staticPaths = staticAssets.map((a) => new URL(a, self.location).pathname);
 self.addEventListener("install", (event) => {
   console.log("📦 Installation SW");
   event.waitUntil(
@@ -52,7 +52,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (staticAssets.some((asset) => url.pathname.endsWith(asset))) {
+  if (staticPaths.includes(url.pathname)) {
     event.respondWith(serveStatic(event.request));
   } else if (event.request.mode === "navigate") {
     event.respondWith(servePage(event.request));
@@ -63,7 +63,7 @@ self.addEventListener("fetch", (event) => {
 
 async function serveStatic(request) {
   const cache = await caches.open(STATIC_CACHE);
-  const cached = await cache.match(request);
+  const cached = await cache.match(request, { ignoreSearch: true });
   if (cached) return cached;
 
   try {
@@ -72,7 +72,7 @@ async function serveStatic(request) {
 
     return response;
   } catch {
-    return caches.match("/offline.html");
+    return caches.match("./offline.html");
   }
 }
 
@@ -85,7 +85,7 @@ async function servePage(request) {
     }
     return response;
   } catch {
-    return caches.match("/offline.html");
+    return caches.match("./offline.html");
   }
 }
 
